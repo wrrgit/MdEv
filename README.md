@@ -31,11 +31,11 @@ MdEv 是一款基于 Electron + Vue 3 + CodeMirror 6 构建的 Windows 桌面端
 
 ## 截图预览
 
-![主界面 — 左编辑右预览](screenshot/main.png)
+![主界面 — 左编辑右预览](desktop/screenshot/main.png)
 
-![欢迎页](screenshot/welcome.png)
+![欢迎页](desktop/screenshot/welcome.png)
 
-![编辑器 — 新建文档](screenshot/editor.png)
+![编辑器 — 新建文档](desktop/screenshot/editor.png)
 
 ## 功能特性
 
@@ -123,7 +123,7 @@ MdEv 是一款基于 Electron + Vue 3 + CodeMirror 6 构建的 Windows 桌面端
 
 前往 [Releases 页面](https://github.com/wrrgit/MdEv/releases) 下载最新版本的便携 exe `MdEv 0.7.0.exe`，双击即用，无需安装。
 
-> 如需安装包（NSIS），可本地执行 `npm run make` 自行构建；或从源码构建（见方式二）。
+> 如需安装包（NSIS），可在 `desktop/` 目录执行 `npm run make` 自行构建；或从源码构建（见方式二）。
 
 ### 方式二：从源码构建
 
@@ -139,7 +139,7 @@ MdEv 是一款基于 Electron + Vue 3 + CodeMirror 6 构建的 Windows 桌面端
 ```bash
 # 克隆仓库
 git clone https://github.com/wrrgit/MdEv.git
-cd MdEv
+cd MdEv/desktop
 
 # 安装依赖
 npm install
@@ -205,36 +205,37 @@ npm run package
 
 ```
 MdEv/
-├── electron/               # Electron 主进程
-│   ├── main.js             # 窗口管理、IPC、自定义协议
-│   ├── preload.cjs         # 安全桥接（Context Isolation）
-│   └── ipc/                # IPC 处理器（file / image / history / export 等）
-├── src/                    # 渲染进程（Vue 3）
-│   ├── components/         # UI 组件
-│   │   ├── TitleBar.vue          # 自定义标题栏（logo + 软件名）
-│   │   ├── MenuBar.vue           # 菜单栏（含最近打开子菜单）
-│   │   ├── TabBar.vue            # 标签页
-│   │   ├── Toolbar.vue           # 工具栏（7 分组 + 快捷栏）
-│   │   ├── FileTree.vue          # 文件树
-│   │   ├── EditorPane.vue        # 编辑器面板
-│   │   ├── PreviewPane.vue       # 预览面板
-│   │   ├── CommandPalette.vue    # 命令面板（Ctrl+P 快速切换 / 文件历史）
-│   │   ├── FileHistoryDialog.vue # 文件历史对话框
-│   │   ├── PanelSidebar.vue      # 侧栏（文件树/最近/目录/搜索 + 主题/字体/设置）
-│   │   ├── SettingsPanel.vue     # 设置面板
-│   │   ├── ExportDialog.vue      # 导出对话框
-│   │   ├── StatusBar.vue         # 状态栏
-│   │   └── WelcomePage.vue       # 欢迎页
-│   ├── composables/       # 组合式函数（导出、主题）
-│   ├── core/              # Markdown 解析核心
-│   ├── stores/            # Pinia 状态管理
-│   ├── config/            # 工具栏配置
-│   └── styles/            # CSS 变量主题
-├── build/                  # 应用图标资源
-├── docs/                   # 项目文档
-├── package.json
-├── vite.config.js
-└── README.md
+├── desktop/                # 桌面端（Electron）
+│   ├── electron/           # Electron 主进程
+│   │   ├── main.js         # 窗口管理、IPC、自定义协议
+│   │   ├── preload.cjs     # 安全桥接（Context Isolation）
+│   │   └── ipc/            # IPC 处理器（file / image / history / export 等）
+│   ├── src/                # 渲染进程（Vue 3）
+│   │   ├── components/     # UI 组件（TitleBar / MenuBar / TabBar / Toolbar /
+│   │   │                   # FileTree / EditorPane / PreviewPane / CommandPalette /
+│   │   │                   # FileHistoryDialog / PanelSidebar / SettingsPanel /
+│   │   │                   # ExportDialog / StatusBar / WelcomePage）
+│   │   ├── composables/    # 组合式函数（导出、主题）
+│   │   ├── core/           # Markdown 解析核心
+│   │   ├── stores/         # Pinia 状态管理
+│   │   ├── config/         # 工具栏配置
+│   │   └── styles/         # CSS 变量主题
+│   ├── assets/             # 图标资源
+│   ├── build/              # 安装包资源
+│   ├── public/             # 静态资源
+│   ├── screenshot/         # 截图
+│   ├── docs/               # 桌面端文档
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+├── mobile/                 # 移动端（Android / HarmonyOS / H5）
+│   ├── web/                # H5 内核（Vue 3 + Vite）
+│   ├── android/            # Kotlin WebView 壳
+│   ├── harmony/            # ArkTS Web 壳
+│   ├── docs/               # JSBridge 契约与构建指南
+│   └── scripts/            # H5 产物同步脚本
+├── README.md
+└── LICENSE
 ```
 
 ## 版本规划
@@ -251,7 +252,7 @@ MdEv/
 | v0.8.0 | 打包与发布增强（自动更新、测试覆盖、用户手册）         | 📋 计划中 |
 | v1.0.0 | 正式发布                                   | 📋 计划中 |
 
-详见 [ROADMAP.md](./docs/ROADMAP.md)。
+详见 [ROADMAP.md](./desktop/docs/ROADMAP.md)。移动端见 [mobile/README.md](./mobile/README.md)。
 
 ## 贡献
 

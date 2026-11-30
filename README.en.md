@@ -31,11 +31,11 @@ MdEv is a Windows desktop Markdown editor built with Electron + Vue 3 + CodeMirr
 
 ## Screenshots
 
-![Main window — editor & live preview](screenshot/main.png)
+![Main window — editor & live preview](desktop/screenshot/main.png)
 
-![Welcome page](screenshot/welcome.png)
+![Welcome page](desktop/screenshot/welcome.png)
 
-![Editor — new document](screenshot/editor.png)
+![Editor — new document](desktop/screenshot/editor.png)
 
 ## Features
 
@@ -103,7 +103,7 @@ MdEv is a Windows desktop Markdown editor built with Electron + Vue 3 + CodeMirr
 
 Go to the [Releases page](https://github.com/wrrgit/MdEv/releases) and download the latest portable exe `MdEv 0.7.0.exe`, then double-click to run — no installation required.
 
-> To build an installer (NSIS), run `npm run make` locally, or build from source (see Option 2).
+> To build an installer (NSIS), run `npm run make` inside `desktop/`, or build from source (see Option 2).
 
 ### Option 2: Build from Source
 
@@ -119,7 +119,7 @@ For developers or users who want to compile themselves.
 ```bash
 # Clone the repository
 git clone https://github.com/wrrgit/MdEv.git
-cd MdEv
+cd MdEv/desktop
 
 # Install dependencies
 npm install
@@ -179,33 +179,36 @@ Build artifacts are placed in `D:\mdev-release\` (the output directory is config
 
 ```
 MdEv/
-├── electron/               # Electron main process
-│   ├── main.js             # Window management, IPC, custom protocol
-│   └── preload.cjs         # Secure bridge (Context Isolation)
-├── src/                    # Renderer process (Vue 3)
-│   ├── components/         # UI components
-│   │   ├── TitleBar.vue          # Custom title bar (logo + app name)
-│   │   ├── MenuBar.vue           # Menu bar (with recent files submenu)
-│   │   ├── TabBar.vue            # Tab bar
-│   │   ├── Toolbar.vue           # Toolbar (7 groups + quick bar)
-│   │   ├── FileTree.vue          # File tree
-│   │   ├── EditorPane.vue        # Editor pane
-│   │   ├── PreviewPane.vue       # Preview pane
-│   │   ├── PanelSidebar.vue      # Sidebar (filetree/recent/toc/search + theme/font/settings)
-│   │   ├── SettingsPanel.vue     # Settings panel
-│   │   ├── ExportDialog.vue      # Export dialog
-│   │   ├── StatusBar.vue         # Status bar
-│   │   └── WelcomePage.vue       # Welcome page
-│   ├── composables/       # Composition functions (export, theme)
-│   ├── core/              # Markdown parsing core
-│   ├── stores/            # Pinia state management
-│   ├── config/            # Toolbar config
-│   └── styles/            # CSS variable themes
-├── build/                  # App icon resources
-├── docs/                   # Project documentation
-├── package.json
-├── vite.config.js
-└── README.md
+├── desktop/                # Desktop app (Electron)
+│   ├── electron/           # Electron main process
+│   │   ├── main.js         # Window management, IPC, custom protocol
+│   │   ├── preload.cjs     # Secure bridge (Context Isolation)
+│   │   └── ipc/            # IPC handlers (file / image / history / export ...)
+│   ├── src/                # Renderer process (Vue 3)
+│   │   ├── components/     # UI components (TitleBar / MenuBar / TabBar / Toolbar /
+│   │   │                   # FileTree / EditorPane / PreviewPane / CommandPalette /
+│   │   │                   # PanelSidebar / SettingsPanel / ExportDialog / StatusBar ...)
+│   │   ├── composables/    # Composition functions (export, theme)
+│   │   ├── core/           # Markdown parsing core
+│   │   ├── stores/         # Pinia state management
+│   │   ├── config/         # Toolbar config
+│   │   └── styles/         # CSS variable themes
+│   ├── assets/             # Icon resources
+│   ├── build/              # Installer resources
+│   ├── public/             # Static assets
+│   ├── screenshot/         # Screenshots
+│   ├── docs/               # Desktop documentation
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+├── mobile/                 # Mobile apps (Android / HarmonyOS / H5)
+│   ├── web/                # H5 core (Vue 3 + Vite)
+│   ├── android/            # Kotlin WebView shell
+│   ├── harmony/            # ArkTS Web shell
+│   ├── docs/               # JSBridge contract and build guide
+│   └── scripts/            # H5 asset sync scripts
+├── README.md
+└── LICENSE
 ```
 
 ## Roadmap
@@ -222,7 +225,7 @@ MdEv/
 | v0.8.0 | Packaging & release enhancements (auto-update, test coverage, user manual) | 📋 Planned |
 | v1.0.0 | Official release | 📋 Planned |
 
-See [ROADMAP.md](./docs/ROADMAP.md) for details.
+See [ROADMAP.md](./desktop/docs/ROADMAP.md) for details. For mobile builds, see [mobile/README.md](./mobile/README.md).
 
 ## Contributing
 

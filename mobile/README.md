@@ -84,7 +84,7 @@ mobile/
 
 ## 复用策略
 
-1. **`src/core/markdown/*` 原样复用。** `parser.js`、`parserCore.js`、`highlighter.js`、`preview.worker.js`、`previewClient.js`、`sanitizeChunks.js`、`frontMatter.js`、`editing.js`、`tableFormat.js` 都是纯计算模块，不依赖 Electron 或 `window.api`。H5 侧保持同一份源文件（构建时复制或相对引用），解析、渲染、安全过滤行为与桌面端一致，避免双份实现漂移。
+1. **`desktop/src/core/markdown/*` 原样复用。** `parser.js`、`parserCore.js`、`highlighter.js`、`preview.worker.js`、`previewClient.js`、`sanitizeChunks.js`、`frontMatter.js`、`editing.js`、`tableFormat.js` 都是纯计算模块，不依赖 Electron 或 `window.api`。H5 侧保持同一份源文件（构建时复制或相对引用），解析、渲染、安全过滤行为与桌面端一致，避免双份实现漂移。
 2. **editorStore 精简移植。** 保留标签页、当前文档、项目根节点、文件树与展开状态等核心状态；去掉桌面端专属的 IPC 调用、外部变更监听、文件历史、复杂导出等流程。所有原本走 `window.api.*` 的文件读写，改由 `bridge` 调用 `readFile` / `writeFile` / `listDirectory` 等契约方法。
 3. **`window.api` 全部替换为桥接。** 桌面端通过 preload 暴露 `window.api`，移动端改为 `window.MdEvBridge.invoke(method, args)`（Promise，10 秒超时，统一错误码）。例如：
    ```js

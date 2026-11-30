@@ -7,10 +7,10 @@ node_modules/
 # 这两项由 build 流程重新生成，提交时请用显式文件名，勿 git add -A。
 release/
 
-# Build artifacts (root-level copies of compiled output)
-/main.js
-/preload.cjs
-index-*.css
+# Desktop build artifacts (copies of compiled output)
+desktop/main.js
+desktop/preload.cjs
+desktop/index-*.css
 
 # IDE & editor
 .vscode/

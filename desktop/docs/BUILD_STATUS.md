@@ -100,7 +100,7 @@
 ## 项目结构
 
 ```
-MdEv/
+desktop/                       # 桌面端（仓库根目录下的 desktop/）
 ├── docs/                      # 文档
 │   ├── ARCHITECTURE.md        # 架构设计
 │   ├── FEATURES.md            # 功能设计
@@ -128,6 +128,8 @@ MdEv/
 ```
 
 ## 运行命令
+
+> 在仓库的 `desktop/` 目录下执行。
 
 ```bash
 npm run dev              # 浏览器模式开发

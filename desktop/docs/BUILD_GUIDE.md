@@ -1,4 +1,6 @@
-# MdEv 构建指南
+# MdEv 桌面端构建指南
+
+> 所有命令均需在仓库的 `desktop/` 目录下执行（`cd MdEv/desktop`）。
 
 ## 产物位置
 
