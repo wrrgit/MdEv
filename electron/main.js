@@ -45,6 +45,21 @@ function extractFileArg(argv) {
   return null
 }
 
+// ── 把主窗口真正置于前台 ──
+// Windows 对由外部进程（资源管理器双击文件关联）启动的应用施加前台锁定：
+// 只调 focus() 可能仅闪烁任务栏图标。restore/show + focus + 短暂置顶可绕过该限制。
+function activateMainWindow() {
+  if (!mainWindow || mainWindow.isDestroyed()) return false
+  if (mainWindow.isMinimized()) mainWindow.restore()
+  if (!mainWindow.isVisible()) mainWindow.show()
+  mainWindow.focus()
+  if (process.platform === 'win32') {
+    mainWindow.setAlwaysOnTop(true)
+    mainWindow.setAlwaysOnTop(false)
+  }
+  return true
+}
+
 // 单实例：重复打开文档时把路径转发给已运行的窗口，而不是再起一个进程
 const hasSingleInstanceLock = app.requestSingleInstanceLock()
 if (!hasSingleInstanceLock) {
@@ -53,9 +68,11 @@ if (!hasSingleInstanceLock) {
   pendingOpenPath = extractFileArg(process.argv)
   app.on('second-instance', (_, argv) => {
     const filePath = extractFileArg(argv)
-    if (!mainWindow) return
-    if (mainWindow.isMinimized()) mainWindow.restore()
-    mainWindow.focus()
+    // 冷启动竞争：窗口尚未创建时暂存路径，交给 did-finish-load 处理
+    if (!activateMainWindow()) {
+      if (filePath) pendingOpenPath = filePath
+      return
+    }
     if (filePath) mainWindow.webContents.send('app:open-file', filePath)
   })
 }
@@ -137,8 +154,9 @@ async function createWindow() {
     }
   })
 
-  // 首次渲染完成后打开通过文件关联传入的文档
+  // 首次渲染完成后激活窗口并打开通过文件关联传入的文档
   mainWindow.webContents.once('did-finish-load', () => {
+    activateMainWindow()
     if (pendingOpenPath) {
       mainWindow?.webContents.send('app:open-file', pendingOpenPath)
       pendingOpenPath = null
