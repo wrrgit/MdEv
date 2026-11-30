@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Base platform theme; no AppCompat dependency is required. -->
+    <style name="Theme.MdEv.Base" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:colorAccent">@android:color/holo_blue_dark</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+</resources>

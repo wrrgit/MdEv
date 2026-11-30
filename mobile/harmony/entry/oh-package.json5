@@ -1,0 +1,11 @@
+{
+  "modelVersion": "5.0.0",
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "MdEv entry module",
+  "main": "",
+  "author": "MdEv",
+  "license": "Apache-2.0",
+  "dependencies": {},
+  "devDependencies": {}
+}

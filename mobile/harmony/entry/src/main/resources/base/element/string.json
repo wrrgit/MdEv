@@ -1,0 +1,24 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "MdEv entry module"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "MdEv editor entry ability"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "MdEv"
+    },
+    {
+      "name": "reason_read_media",
+      "value": "Used to read documents selected by the user."
+    },
+    {
+      "name": "reason_write_media",
+      "value": "Used to export edited documents to the user's files."
+    }
+  ]
+}

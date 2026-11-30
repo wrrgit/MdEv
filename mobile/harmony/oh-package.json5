@@ -1,0 +1,11 @@
+{
+  "modelVersion": "5.0.0",
+  "name": "mdev-harmony",
+  "version": "1.0.0",
+  "description": "MdEv HarmonyOS native shell (H5 kernel in mobile/web)",
+  "main": "",
+  "author": "MdEv",
+  "license": "Apache-2.0",
+  "dependencies": {},
+  "devDependencies": {}
+}
