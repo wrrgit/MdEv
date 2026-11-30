@@ -1091,13 +1091,64 @@ fn build_menu(app: &AppHandle) -> Result<Menu<tauri::Wry>, tauri::Error> {
     Ok(menu)
 }
 
+// ── 把主窗口真正置于前台（等价 Electron activateMainWindow）──
+// Windows 对由资源管理器双击文件关联启动的进程施加前台锁定：
+// 只调 set_focus() 可能仅闪烁任务栏图标。unminimize/show/focus + 短暂置顶可绕过。
+fn activate_main_window(app: &AppHandle) {
+    if let Some(win) = app.get_webview_window("main") {
+        let _ = win.unminimize();
+        let _ = win.show();
+        #[cfg(target_os = "windows")]
+        {
+            // Windows 前台锁定：仅 set_focus() 会被静默拒绝。
+            // 把当前线程输入队列挂到前台线程后调用 SetForegroundWindow，
+            // 配合短暂置顶把窗口抬到 Z 序顶端，再解除置顶。
+            use windows::Win32::System::Threading::{AttachThreadInput, GetCurrentThreadId};
+            use windows::Win32::UI::WindowsAndMessaging::{
+                BringWindowToTop, GetForegroundWindow, GetWindowThreadProcessId,
+                SetForegroundWindow, SetWindowPos, ShowWindow, HWND_NOTOPMOST,
+                HWND_TOPMOST, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SW_RESTORE,
+            };
+
+            if let Ok(hwnd) = win.hwnd() {
+                unsafe {
+                    let fg = GetForegroundWindow();
+                    let fg_tid = GetWindowThreadProcessId(fg, None);
+                    let cur_tid = GetCurrentThreadId();
+                    let attach = fg_tid != cur_tid;
+                    if attach {
+                        let _ = AttachThreadInput(cur_tid, fg_tid, true);
+                    }
+                    let _ = ShowWindow(hwnd, SW_RESTORE);
+                    let _ = SetWindowPos(
+                        hwnd, Some(HWND_TOPMOST), 0, 0, 0, 0,
+                        SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW,
+                    );
+                    let _ = BringWindowToTop(hwnd);
+                    let _ = SetForegroundWindow(hwnd);
+                    let _ = SetWindowPos(
+                        hwnd, Some(HWND_NOTOPMOST), 0, 0, 0, 0,
+                        SWP_NOMOVE | SWP_NOSIZE,
+                    );
+                    if attach {
+                        let _ = AttachThreadInput(cur_tid, fg_tid, false);
+                    }
+                }
+            }
+        }
+        #[cfg(not(target_os = "windows"))]
+        let _ = win.set_focus();
+    }
+}
+
 // ── 入口 ──
 
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
-            // 第二实例：把待打开的文档路径转发给主窗口（对应 Electron second-instance）
+            // 第二实例：先激活已有窗口，再把文档路径转发给它
+            activate_main_window(app);
             let re = regex::Regex::new(r"(?i)\.(md|markdown|txt|json)$").unwrap();
             if let Some(p) = argv
                 .iter()
@@ -1130,6 +1181,13 @@ pub fn run() {
                 broadcast_theme(&poll_handle, current_theme(), false);
             });
 
+            // 冷启动：窗口默认可见但不保证获得前台焦点，短延迟后主动激活
+            let focus_handle = app.app_handle().clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(std::time::Duration::from_millis(300));
+                activate_main_window(&focus_handle);
+            });
+
             // 首实例文件关联：从启动参数提取 .md 路径，延迟广播给已就绪的前端
             let re = regex::Regex::new(r"(?i)\.(md|markdown|txt|json)$").unwrap();
             if let Some(p) = std::env::args()
@@ -1139,6 +1197,7 @@ pub fn run() {
                 let handle = app.app_handle().clone();
                 std::thread::spawn(move || {
                     std::thread::sleep(std::time::Duration::from_millis(800));
+                    activate_main_window(&handle);
                     let _ = handle.emit("app:open-file", p);
                 });
             }

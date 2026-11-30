@@ -1,6 +1,6 @@
 [package]
 name = "mdev"
-version = "0.8.0"
+version = "0.9.0"
 description = "MdEv — Markdown Editor (Tauri 2 spike)"
 edition = "2021"
 
@@ -22,6 +22,13 @@ notify = "6"
 regex = "1"
 md5 = "0.7"
 dark-light = "1"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62.2", features = [
+  "Win32_Foundation",
+  "Win32_System_Threading",
+  "Win32_UI_WindowsAndMessaging",
+] }
 
 [profile.release]
 codegen-units = 1

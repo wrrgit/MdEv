@@ -2,6 +2,8 @@
 
 > 评估日期：2026-11-15 · 目标：判断是否把桌面端从 Electron 换成 Tauri 2，并给出按功能点的迁移清单与工作量拆解。
 > 配套文档：`docs/performance-optimization-plan.md`（前端性能计划，独立于本迁移）。
+>
+> **2026-11-30 更新**：用户决策执行 P7 并在 `tauri-spike` 分支发版 **v0.9.0**（Tauri 版）；分支名保持现状，不改 trunk/electron。历史「暂不切换」决策保留于 §6.1 作变更记录。
 
 ---
 
@@ -11,7 +13,7 @@
 - **性能上 Tauri 赢在体积 / 内存 / 启动，但救不了前端 JS 层的卡顿。** 那份性能计划里的 P0–P3（切标签丢状态、预览整篇同步渲染、大文件滚动）全是 WebView 内 JavaScript 的问题，Tauri 的 Rust 后端不会让 JS 跑更快。换 Tauri ≠ 免做前端性能优化（该计划已在 Electron 主线全部完成，迁移后整段继承）。
 - **导出（PDF / PNG）= 原最大风险点，已定案并落地。** Electron 用隐藏 `BrowserWindow` + `printToPDF()` / `capturePage()`，Tauri 2 没有 1:1 等价物；定案改用渲染端 `jspdf` + `html2canvas` 客户端导出、HTML 走 Rust 写文件（`exportUtils.js` 纯逻辑层 + Rust `save_blob` async/`spawn_blocking`）——**不再依赖任何外部 Chrome**，全量迁移可行。已知限制：栅格导出对 KaTeX / mermaid 等复杂节点的保真度低于 Electron 矢量方案（§4.1、§5.1）。
 - **第二大改动面 = 自定义 HTML 弹窗 + `mdimg://` 图片协议，均已落地。** 前者改为应用内 Vue 弹窗（`TauriDialog.vue` + `dialogHost.js` + 契约纯逻辑 `dialogModel.js`），后者改走 Tauri asset 协议（`localImageUrl.js`，主线程 DOMPurify 净化后重写）。
-- **预估工作量：6–9 周（单人）。** 导出专项风险已随客户端方案下调（§4.1）。**实际结果：P0–P6 已于 2026-11-15 在 `tauri-spike` 分支完成并成功出包（NSIS 安装包 5.80 MiB）；P7 已由用户决策「暂不切换，保留期权」**（2026-11-15）——`master` 继续 Electron v0.8.0 主线，`tauri-spike` 独立维护，不合并、不发 GitHub Release、不配签名。决策依据与重新开启 P7 的触发条件见 §6；状态与产物路径见 §5.1、§8。
+- **预估工作量：6–9 周（单人）。** 导出专项风险已随客户端方案下调（§4.1）。**实际结果：P0–P6 已于 2026-11-15 在 `tauri-spike` 分支完成并出包（NSIS 5.80 MiB）；2026-11-30 用户决策执行 P7 并发版 v0.9.0（Tauri 版，NSIS 5.80 MiB）。** 历史决策「暂不切换、保留期权」（2026-11-15）已被取代，保留于 §6.1 作变更记录。`master` 仍是 Electron v0.8.0 主线，两线并行、分支名不改。未配签名；§7 中未自动化验证的交互项如实标注，用户已知悉并决定发版。
 
 > **复审（2026-11-15 第三次修订）**：① 前端性能计划 **P0–P5 已全部完成并随 v0.8.0 安装版发布**，迁移时整段继承、无需重做（增量影响见 §4.6）；② 契约面按当前代码实证为 **19 文件 / 136 处调用 / preload 顶层 49 个 API**（§1.1）；③ 本机环境实测：WebView2 ✅、Node ✅、**Rust 1.100.0 msvc ✅、MSVC 14.50 ✅**（工具链已装，§8）；④ `tauri-spike` 分支已完成 P0–P6：`frontendDist=../dist`、`devUrl=http://localhost:5173`、`npm run tauri build` 已产出可安装 NSIS 包；⑤ 沙箱无 GUI，桌面端交互验收仍需用户在真实窗口执行（§7 清单）。
 
@@ -200,9 +202,9 @@ Electron 用 `contextBridge` 一次性暴露全部 API；Tauri 2 用 **capabilit
 | **P4 弹窗改造** | #18–#20 输入/表单/表格/确认弹窗改应用内 Vue 组件 | 去掉 4 个裸窗口通道 | 3–5d | ✅ **已完成**（`24ac778`）：见 §4.4；契约纯逻辑 8/8 单测通过 |
 | **P5 导出** | #21–#22 PDF / PNG 选路实现 | 三种导出等价 | 1–2 周 | ✅ **已完成**（`e869b44`）：客户端导出 + Rust `save_blob`；修死锁与返回值吞掉；纯逻辑 10/10 单测通过。**保真度为已知限制** |
 | **P6 打包发布** | Tauri bundler（NSIS）、文件关联、发布者信息 | 可下载安装包 | 1 周 | ✅ **已完成出包**（`33174b0`）：`MdEv_0.8.0_x64-setup.exe` 5.80 MiB。⚠️ **Authenticode + minisign 双签名、跨 WebView QA 未做**（需用户提供证书/密钥，见 §5.1） |
-| **P7 切换** | 独立分支合并 / 并行维护；复测性能基线 | 发布候选 | 2–3d | ⏸ **用户决策：暂不切换、保留期权（2026-11-15）**：不合并 `master`、不发 GitHub Release、不配签名/updater，`tauri-spike` 独立维护。理由与重新开启条件见 §6。注：TDZ 修复已由 `14ffc16` 合入 `master`，不再是未做项 |
+| **P7 切换** | 独立分支合并 / 并行维护；复测性能基线 | 发布候选 | 2–3d | ✅ **2026-11-30 执行并发版 v0.9.0**：在 `tauri-spike` 发布 Tauri NSIS 包（5.80 MiB），不合并 `master`；移植 Electron「双击 md 文档激活窗口」修复（Win32 `AttachThreadInput` + `SetForegroundWindow`）。未配签名 / updater，跨 WebView QA 与 §7 部分清单仍未验收（如实记录于 §7） |
 
-**总计：评估 6–9 周（单人）；P0–P6 实际已于 2026-11-15 在同一天逐阶段完成并出包。** 需明确：这是「代码 + 构建产物」层面的完成，**不等于发布就绪**——桌面端 §7 清单逐项验收、双签名、跨 WebView QA 三项仍开放。P7 因此由用户决策暂不执行，作为期权保留（§6）。
+**总计：评估 6–9 周（单人）；P0–P6 已于 2026-11-15 逐阶段完成并出包，P7 于 2026-11-30 执行并发版 v0.9.0。** 需明确：P7 发版是用户明确决策，**不等于全部验收项已签完**——双签名、跨 WebView QA、§7 中未自动化验证的交互项仍开放，逐项状态列于 §7，未做假签。
 
 ### 5.1 实施结果与已知限制（2026-11-15 收口）
 
@@ -298,22 +300,21 @@ Tauri 特有开销经测量很小，**不是主要差异来源**：`rewriteLocal
 
 ## 6. 决策记录与后续路径
 
-### 6.1 P7 决策（2026-11-15，用户确认）
+### 6.1 P7 决策（2026-11-30，用户确认执行并发版）
 
-**决策：暂不切换，保留期权。**
+**决策：执行 P7，在 `tauri-spike` 分支发布 Tauri 版 v0.9.0；分支名保持现状（不改 trunk / electron）。**
 
-- `master` 继续作为 Electron v0.8.0 主线：`main: dist-electron/main.js`，打包脚本仍为 `electron-builder` 的 `nsis` + `portable`，**没有** `tauri` script。GitHub Latest Release 仍是 `v0.8.0`（Electron 版，2026-11-14），Tauri 包从未对外发布。
-- `tauri-spike` 独立维护，P0–P6 成果与两个安装包完整保留；不合并 `master`、不打新 tag、不发 Release、不配签名 / updater。**当前回滚成本为零。**
-- 共通缺陷修复与安装向导改进已单独合入 `master`（`14ffc16` / `0d6758d` / `d67132b`），这些不属于 P7，不受本决策影响。
+- `master` 继续作为 Electron v0.8.0 主线，`tauri-spike` 为 Tauri v0.9.0 发布分支，两线并行；不合并、不改远端默认分支、不动 Electron 的 v0.8.0 tag。
+- 版本号在 `package.json` / `src-tauri/tauri.conf.json` / `src-tauri/Cargo.toml` 同步为 `0.9.0`；产物 `MdEv_0.9.0_x64-setup.exe`（NSIS，5.80 MiB）。
+- 移植了 Electron 的「双击 md 文档激活窗口」修复：Tauri 侧新增 Win32 `AttachThreadInput` + `SetForegroundWindow`，冷启动 / 最小化双击 / 隐藏双击均实测置前（§7）。
+- 未配签名 / updater（本机无 Authenticode 证书与 minisign 私钥），SmartScreen 提示需用户接受。
+- §7 中未自动化验证的交互项如实标注，用户已知悉并决定发版。
 
-**决策依据（实证，不把「编译通过」当成「功能通过」）**
+**历史决策（2026-11-15，已被取代，保留作变更记录）：暂不切换、保留期权。** 当时依据：§7 的 10 项桌面端清单未逐项签完；`git merge-tree` 实测 2 文件冲突（`EditorPane.vue`、`parser.js`）；签名材料缺失；仅 Windows WebView2 出包且栅格导出保真度属产品取舍。共通缺陷修复与安装向导改进已单独合入 `master`（`14ffc16` / `0d6758d` / `d67132b`），不受新旧决策影响。
 
-1. §7 的 10 项桌面端清单未逐项签完。用户已在桌面端零散实测并抓出多个真 bug（启动白屏 / 按钮无响应、打开文件夹卡死、上下双菜单栏、>1MB「渲染中…」、安装向导 logo 横线），均已修复重出包；但三类导出及「取消保存」分支、四类弹窗返回值、拖拽去重、本地图显示、主题实时跟随、文件关联双击、关闭后进程退出、watcher 停止仍未验证。§7 表中冷启动、30 文件内存、P0–P5 在 Tauri 下复测 3 项基线全是 ⏳。
-2. **合并存在真实冲突**：只读 `git merge-tree --write-tree master tauri-spike` 实测 `CONFLICT` 2 个文件（`src/components/EditorPane.vue`、`src/core/markdown/parser.js`；`PreviewPane.vue` 自动合并成功）。共通修复在两边是等价实现而非同一提交，P7 不是一次 fast-forward。
-3. **签名材料缺失**：`tauri.conf.json` 无任何 sign / updater / pubkey 配置，仓库内无 `.pfx` / `.p12` / `.key` / `.pub`。Authenticode 证书与 minisign 私钥需用户自备；v0.8.0 未签名发版已被 SmartScreen 拦截过。
-4. **跨 WebView QA 未做**（仅 Windows WebView2 出包）。且导出从 Electron 矢量 `printToPDF` 降为栅格 `jspdf`+`html2canvas`，KaTeX / mermaid 保真度下降——属产品取舍，不是技术侧可以自决的项。
+### 6.2 原重新开启 P7 的触发条件（2026-11-30 用户决策直接执行，保留作风险清单）
 
-### 6.2 重新开启 P7 的触发条件
+> 以下条件不再作为发布闸门；未满足项在 §7 逐项如实标注，不视为已通过。
 
 1. §7 清单桌面端全绿（含 3 项性能基线复测）；
 2. 签名方案定案：提供 Authenticode 证书 + minisign 私钥，或明确「暂不签名」并接受 SmartScreen 提示；
@@ -337,11 +338,12 @@ Tauri 特有开销经测量很小，**不是主要差异来源**：`rewriteLocal
 | 基线项 | 目标 | 当前结果 |
 |---|---|---|
 | 安装包体积 | ≤ 15 MB | ✅ **5.80 MiB**（NSIS）；主程序 `mdev.exe` 12.30 MB |
-| 冷启动 | < 1s | ⏳ 未测：需桌面端秒表实测 |
+| 冷启动 | < 1s | ⚠️ 2026-11-30 实测窗口出现并置前，但未秒表量化 |
 | 开 30 文件空闲内存 | 显著低于现版 | ⏳ 未测：需桌面端任务管理器 / 性能面板 |
 | 功能等价（文件树/编辑/预览/搜索/历史/三种导出/设置/主题/单实例） | 全部等价 | ⏳ 代码与构建层面完成；桌面端零散实测已覆盖启动 / 打开文件夹 / 菜单栏，**§7 的 10 项清单未逐项签完** |
 | 性能计划 P0–P5 在 Tauri 下仍达成 | 切 20 文件 < 50ms 状态完整、5MB 主线程任务 < 100ms 等 | ⏳ 未复测：纯前端逻辑继承，但 Tauri WebView2 下需重新量一次 |
-| 编译 / 构建 | 无错误 | ✅ `cargo check` 0 error/0 warning、`vite build` 通过、`tauri build` 出包、32/32 单测全绿 |
+| 文件关联双击激活（2026-11-30 新增） | 双击 md 后窗口置前 | ✅ Win32 实测：冷启动、最小化后双击、隐藏后双击均置前；单实例复用原进程，关闭后焦点归还系统 |
+| 编译 / 构建 | 无错误 | ✅ `cargo check` 0 error、`vite build` 通过、`tauri build` 出包、32/32 单测全绿 |
 
 **桌面端验收清单（用户执行，沙箱无法替代）**
 
@@ -353,13 +355,13 @@ Tauri 特有开销经测量很小，**不是主要差异来源**：`rewriteLocal
 4. **本地图片**：Markdown 里相对/绝对本地图片在预览区正常显示；点本地图片能打开所在路径；点外链走系统浏览器。
 5. **弹窗**：输入 / 表单 / 表格 / 未保存确认四类弹窗能输入、确定、取消，返回值与 Electron 一致（新建文件名、表格行列数、保存/放弃/取消三分支）。
 6. **导出**：PDF / PNG / HTML 三种都能选路径并写出文件；**点「取消保存」应返回 canceled 且不报错**；导出内容含公式 / mermaid 时检查栅格化可接受度。
-7. **窗口与菜单**：最小化 / 最大化 / 关闭按钮、菜单快捷键（新建/打开/保存/查找等）；关闭窗口后进程能完全退出。
-8. **文件关联**：安装后双击 `.md` / `.markdown` / `.mdown` / `.mdx` 能由 MdEv 打开；卸载后关联被清除。
+7. **窗口与菜单**：✅ 最小化 / 恢复 / 隐藏 / 显示 / 关闭后进程退出（2026-11-30 Win32 实测）；⏳ 最大化按钮与菜单快捷键仍需手动点验。
+8. **文件关联**：✅ 双击 `.md` 由 MdEv 打开并置前（2026-11-30 实测，`tauri.conf.json` 关联 4 种扩展名）；⏳ 卸载后关联清除未实测。
 9. **主题跟随**：Windows 切深色 / 浅色，应用实时跟随（无需重启）。
 10. **监听与主题事件**：外部修改已打开文件能收到变更提示；切目录后旧 watcher 确实停止。
 
 **回滚**
-- `tauri-spike` 独立分支，不与 `master` 混；**P7 已决策暂不执行（§6.1），当前回滚成本为零**——丢弃分支即可，Electron 主线（v0.8.0）不受任何影响。
+- `tauri-spike` 独立分支，不与 `master` 混；**v0.9.0 已发版**，回滚需删除 GitHub Release v0.9.0 + tag 并回退分支提交；Electron 主线（v0.8.0）不受任何影响。
 - 即便后续合并，Electron 代码（`electron/` 目录 + `electron-builder` 配置）在 git 历史中完整保留，可随时 checkout 回退。
 - 若桌面端验收发现阻塞项，优先在本分支修，不要回灌或合并 `master`。
 
@@ -379,11 +381,11 @@ Tauri 特有开销经测量很小，**不是主要差异来源**：`rewriteLocal
 
 > ⚠️ 本节原记录的是 **P0 spike 阶段**（`spike-ui/` 验证页、7 个命令、无 `devUrl`）的状态，现已过时。以下为当前事实。
 
-- ✅ **P0–P6 全部完成**（提交链 `df9b902`→`9b4c4d6`，均已 push `origin/tauri-spike`）。`master` 未被并入 Tauri，但已单独合入共通缺陷修复与安装向导改进（`14ffc16` / `0d6758d` / `d67132b`）；P7 决策为「暂不切换、保留期权」（§6.1）。逐阶段内容、产物与已知限制见 **§5.1**。
+- ✅ **P0–P6 全部完成**（提交链 `df9b902`→`9b4c4d6`）；2026-11-30 **P7 已执行并发版 v0.9.0**（§6.1）。`master` 未被并入 Tauri，仍为 Electron v0.8.0；两分支并行。逐阶段内容、产物与已知限制见 **§5.1**。
 - ✅ **真实前端已接入 Tauri**：不再是 `spike-ui` 验证页，而是项目真实 Vue 前端。`tauri.conf.json` 现为 `frontendDist=../dist`、`devUrl=http://localhost:5173`、`beforeDevCommand=npm run dev`、`beforeBuildCommand=npm run build`；`decorations:false`、`withGlobalTauri:true`、`assetProtocol.scope=["**"]`。
 - ✅ **契约层**：`src-tauri/src/lib.rs` 36 个 `#[tauri::command]` 全部注册进 `invoke_handler!`，覆盖 `electron/preload.cjs` 顶层 49 个 API（含大文件读取守卫语义）；`src/api/tauriApi.js` 用 `invoke` + `event.listen` 安装 `window.api`，渲染端 136 处调用点不改。Electron 构建下垫片为 no-op，不覆盖 preload。
 - ✅ **打包配置**：`bundle.targets=["nsis"]`、`fileAssociations` 关联 `.md/.markdown/.mdown/.mdx`、`installMode="both"`、publisher/copyright/category；未写假的签名或 updater 段。
-- ✅ **出包成功**：`src-tauri/target/release/bundle/nsis/MdEv_0.8.0_x64-setup.exe`（5.80 MiB），主程序 `mdev.exe` 12.30 MB 内嵌当前 dist chunk，NSIS 脚本 4 个 `APP_ASSOCIATE` + 对应卸载反注册。
+- ✅ **出包成功**：`src-tauri/target/release/bundle/nsis/MdEv_0.9.0_x64-setup.exe`（5.80 MiB），主程序 `mdev.exe` 内嵌当前 dist chunk，NSIS 脚本 4 个 `APP_ASSOCIATE` + 对应卸载反注册；2026-11-30 release exe 前台激活实测全绿。
 
 **过程中修掉的真实缺陷（按时间序）**
 1. `window.__TAURI` → **`window.__TAURI__`**（两尾下划线）；插件 JS 不挂全局，对话框改走 Rust command。

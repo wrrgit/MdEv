@@ -2203,7 +2203,7 @@ checksum = "490cc448043f947bae3cbee9c203358d62dbee0db12107a74be5c30ccfd09771"
 
 [[package]]
 name = "mdev"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "dark-light",
  "md5",
@@ -2216,6 +2216,7 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-dialog",
  "tauri-plugin-single-instance",
+ "windows",
 ]
 
 [[package]]
