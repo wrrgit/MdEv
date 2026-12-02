@@ -22,6 +22,19 @@
   --scrollbar-bg: #f0f0f0;
   --scrollbar-thumb: #c1c7cd;
 
+  /* ── 语义状态色（状态栏徽标 / 保存状态共用，禁止再用散落硬编码 hex）── */
+  --success-color: #1a7f37;
+  --warning-color: #9a6700;
+  --danger-color: #cf222e;
+  --success-soft: rgba(26, 127, 55, 0.10);
+  --warning-soft: rgba(154, 103, 0, 0.12);
+  --danger-soft: rgba(207, 34, 46, 0.10);
+  --accent-soft: rgba(3, 102, 214, 0.10);
+
+  /* ── 状态栏度量（高度随字号自适应，见 StatusBar.vue）── */
+  --sb-font-size: 12px;
+  --sb-radius: 4px;
+
   --icon-folder-fill: #dcb67a;
   --icon-folder-stroke: #c0925a;
   --icon-folder-open-fill: #e8c988;
@@ -59,6 +72,15 @@
   --accent-color: #58a6ff;
   --scrollbar-bg: #21262d;
   --scrollbar-thumb: #484f58;
+
+  /* 语义状态色（深色主题需更高亮度才满足 4.5:1 文本对比）*/
+  --success-color: #3fb950;
+  --warning-color: #d29922;
+  --danger-color: #f85149;
+  --success-soft: rgba(63, 185, 80, 0.15);
+  --warning-soft: rgba(210, 153, 34, 0.16);
+  --danger-soft: rgba(248, 81, 73, 0.15);
+  --accent-soft: rgba(88, 166, 255, 0.14);
 
   --icon-folder-fill: #8b7b58;
   --icon-folder-stroke: #6e6040;

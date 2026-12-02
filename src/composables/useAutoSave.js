@@ -1,9 +1,13 @@
-import { watch, ref } from 'vue'
+import { watch, computed } from 'vue'
 import { useEditorStore } from '@/stores/editorStore'
 
 export function useAutoSave() {
   const store = useEditorStore()
-  const saveStatus = ref('saved')
+
+  // 保存状态与状态栏共用同一事实源（saved / unsaved / saving / readonly / draft）
+  const saveStatus = computed(() => store.saveStatus)
+  const mark = (status) => store.setSaveStatus(status)
+
   let saveTimer = null
 
   function startAutoSave() {
@@ -17,7 +21,7 @@ export function useAutoSave() {
         // 用户关闭自动保存时跳过
         if (!store.settings.autoSaveEnabled) return
 
-        saveStatus.value = 'unsaved'
+        mark('unsaved')
 
         if (saveTimer) clearTimeout(saveTimer)
 
@@ -39,21 +43,21 @@ export function useAutoSave() {
 
     // 大文件截断只读模式：主进程仅读取了前 N MB，禁止保存，避免写回破坏原文件的其余部分
     if (tab.truncated) {
-      saveStatus.value = 'readonly'
+      mark('readonly')
       return { success: false, readonly: true }
     }
 
-    saveStatus.value = 'saving'
+    mark('saving')
 
     if (tab.filePath) {
       store.markAppSave()
       const result = await window.api?.writeFile(tab.filePath, tab.content)
       if (result?.success) {
         store.markAsSaved()
-        saveStatus.value = 'saved'
+        mark('saved')
         return { success: true }
       } else {
-        saveStatus.value = 'unsaved'
+        mark('unsaved')
         return { success: false, error: result?.error }
       }
     }
@@ -66,7 +70,7 @@ export function useAutoSave() {
         // 草稿已落盘，清除未保存圆点（关闭时仍按 hasDraft 询问是否保存为正式文件）
         tab.isDirty = false
       }
-      saveStatus.value = r?.success ? 'draft' : 'unsaved'
+      mark(r?.success ? 'draft' : 'unsaved')
       return { success: !!r?.success, draft: true }
     }
 
@@ -80,14 +84,14 @@ export function useAutoSave() {
         const name = filePath.split(/[\\/]/).pop()
         tab.fileName = name
         store.markAsSaved()
-        saveStatus.value = 'saved'
+        mark('saved')
         store.addRecentFile(filePath)
         await window.api?.deleteDraft(tab.id)
         tab.hasDraft = false
         return { success: true }
       }
     }
-    saveStatus.value = 'unsaved'
+    mark('unsaved')
     return { success: false }
   }
 
@@ -109,17 +113,17 @@ export function useAutoSave() {
       const result = await window.api?.writeFile(filePath, tab.content)
       if (result?.success) {
         tab.filePath = filePath
-        const name = filePath.split(/[\\/]/).pop()
-        tab.fileName = name
+        const fileName = filePath.split(/[\\/]/).pop()
+        tab.fileName = fileName
         store.markAsSaved()
-        saveStatus.value = 'saved'
+        mark('saved')
         store.addRecentFile(filePath)
         await window.api?.deleteDraft(tab.id)
         tab.hasDraft = false
         return { success: true }
       }
     }
-    return { success: false }
+    return { success: false, canceled: true }
   }
 
   function stopAutoSave() {

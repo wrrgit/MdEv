@@ -129,7 +129,7 @@ watch(
 function applyStatusBarFont() {
   const root = document.documentElement
   root.style.setProperty('--statusbar-font-family', store.settings.statusBarFontFamily || 'inherit')
-  root.style.setProperty('--statusbar-font-size', `${store.settings.statusBarFontSize || 16}px`)
+  root.style.setProperty('--statusbar-font-size', `${store.settings.statusBarFontSize || 12}px`)
 }
 
 watch(

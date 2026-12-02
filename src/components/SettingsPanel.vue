@@ -68,7 +68,7 @@
             <div class="form-group">
               <label>状态栏字号 ({{ localSettings.statusBarFontSize }}px)</label>
               <input type="range" v-model.number="localSettings.statusBarFontSize" min="10" max="20" step="1" />
-              <p class="form-hint">控制窗口最下方状态栏的文字字体与大小</p>
+              <p class="form-hint">控制窗口最下方状态栏的字体与大小；12px 与界面字阶最一致，增大时状态栏高度会自动适配</p>
             </div>
           </div>
 

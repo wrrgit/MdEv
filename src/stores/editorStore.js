@@ -93,7 +93,9 @@ export const useEditorStore = defineStore('editor', () => {
     uiFontFamily: "-apple-system, 'Microsoft YaHei', 'PingFang SC', sans-serif",
     uiFontSize: 13,
     statusBarFontFamily: "-apple-system, 'Microsoft YaHei', 'PingFang SC', sans-serif",
-    statusBarFontSize: 16,
+    statusBarFontSize: 12,
+    // 状态栏/界面字阶统一迁移标记（见 loadSettings）
+    uiV2Migrated: false,
     editorFontFamily: "'JetBrains Mono', 'Cascadia Code', 'Fira Code', monospace",
     editorFontSize: 15,
     previewFontFamily: "-apple-system, 'Microsoft YaHei', 'PingFang SC', sans-serif",
@@ -145,6 +147,10 @@ export const useEditorStore = defineStore('editor', () => {
 
   // ── TOC 当前章节所在行（滚动时自动更新）──
   const currentTocLine = ref(0)
+
+  // ── 保存状态（useAutoSave 写入，状态栏展示：saved / unsaved / saving / readonly / draft）──
+  const saveStatus = ref('saved')
+  function setSaveStatus(status) { saveStatus.value = status }
 
   // ── 文件外部变更通知（状态栏短暂显示）──
   const fileChangeNotice = ref('')
@@ -399,9 +405,15 @@ export const useEditorStore = defineStore('editor', () => {
 
   // ── 持久化 ──
   function loadSettings(saved) {
-    if (saved) {
-      Object.assign(settings.value, saved)
+    if (!saved) return
+    const next = { ...saved }
+    // 一次性迁移：状态栏字号旧默认值 16px 与界面字阶（13px）不一致，
+    // 统一改为 12px；用户手动设过其它值的不动，迁移只跑一次。
+    if (!next.uiV2Migrated) {
+      if (next.statusBarFontSize === 16) next.statusBarFontSize = 12
+      next.uiV2Migrated = true
     }
+    Object.assign(settings.value, next)
   }
 
   function loadRecentData(data) {
@@ -425,6 +437,7 @@ export const useEditorStore = defineStore('editor', () => {
     scrollSyncSource,
     currentTocLine,
     fileChangeNotice, notifyFileChange,
+    saveStatus, setSaveStatus,
     lastAppSaveTime, markAppSave,
     suppressAutoSave,
     addTab, restoreTab, closeTab, closeOtherTabs, closeRightTabs, setActiveTab,
