@@ -137,7 +137,7 @@ function onDrop(event, tab) {
 .tab-bar {
   display: flex;
   align-items: center;
-  height: 32px;
+  height: var(--shell-row-h, 32px);
   background: var(--bg-tabs);
   border-bottom: 1px solid var(--border-color);
   flex-shrink: 0;

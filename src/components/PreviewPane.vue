@@ -790,7 +790,7 @@ function setupMermaidLazy() {
   gap: 12px;
   padding: 8px 14px;
   background: var(--accent-color, #0366d6);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 13px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
 }
@@ -798,15 +798,15 @@ function setupMermaidLazy() {
 .preview-banner-btn {
   flex-shrink: 0;
   padding: 4px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: 5px;
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
+  border: 1px solid currentColor;
+  border-radius: var(--control-radius, 4px);
+  background: rgba(127, 127, 127, 0.18);
+  color: inherit;
   cursor: pointer;
   font-size: 13px;
   white-space: nowrap;
 }
-.preview-banner-btn:hover { background: rgba(255, 255, 255, 0.24); }
+.preview-banner-btn:hover { background: rgba(127, 127, 127, 0.3); }
 .preview-banner-warn {
   background: #e67e22;
 }

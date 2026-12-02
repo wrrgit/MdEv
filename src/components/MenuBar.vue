@@ -139,12 +139,21 @@ function openGithub() {
   window.api?.openExternal('https://github.com/wrrgit/MdEv')
 }
 
+function onKeydown(e) {
+  if (e.key === 'Escape' && (openMenu.value || openSubmenu.value)) {
+    e.stopPropagation()
+    closeAllMenus()
+  }
+}
+
 onMounted(() => {
   document.addEventListener('click', closeAllMenus)
+  document.addEventListener('keydown', onKeydown)
 })
 
 onUnmounted(() => {
   document.removeEventListener('click', closeAllMenus)
+  document.removeEventListener('keydown', onKeydown)
 })
 
 async function openFileAction() {
@@ -408,7 +417,7 @@ function execute(item) {
 .menu-bar {
   display: flex;
   align-items: center;
-  height: 30px;
+  height: var(--shell-row-h, 32px);
   background: var(--bg-secondary);
   border-bottom: 1px solid var(--border-color);
   flex-shrink: 0;
@@ -443,8 +452,8 @@ function execute(item) {
   min-width: 220px;
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
-  border-radius: 6px;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  border-radius: var(--radius-menu, 6px);
+  box-shadow: var(--shadow-menu);
   z-index: 200;
   padding: 4px 0;
 }
@@ -460,8 +469,8 @@ function execute(item) {
   gap: 16px;
 }
 .menu-command:hover {
-  background: var(--accent-color);
-  color: #fff;
+  background: var(--hover-bg);
+  color: var(--text-primary);
 }
 .menu-command.disabled {
   color: var(--text-muted);
@@ -477,15 +486,9 @@ function execute(item) {
   color: var(--text-muted);
   margin-left: auto;
 }
-.menu-command:hover .cmd-shortcut {
-  color: rgba(255,255,255,0.7);
-}
 .cmd-check {
   font-size: 12px;
   color: var(--accent-color);
-}
-.menu-command:hover .cmd-check {
-  color: #fff;
 }
 .menu-divider {
   height: 1px;
@@ -503,7 +506,7 @@ function execute(item) {
   color: var(--text-muted);
 }
 .menu-command.has-submenu:hover .cmd-arrow {
-  color: rgba(255,255,255,0.8);
+  color: var(--text-secondary);
 }
 .submenu {
   position: absolute;
@@ -513,8 +516,8 @@ function execute(item) {
   max-width: 400px;
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
-  border-radius: 6px;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  border-radius: var(--radius-menu, 6px);
+  box-shadow: var(--shadow-menu);
   z-index: 201;
   padding: 4px 0;
   max-height: 60vh;
@@ -579,10 +582,10 @@ function execute(item) {
 .about-box {
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border-radius: var(--radius-dialog, 12px);
   padding: 32px 40px;
   text-align: center;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  box-shadow: var(--shadow-dialog);
   min-width: 300px;
 }
 .about-title {
@@ -626,12 +629,12 @@ function execute(item) {
   margin: 0 0 20px;
   padding: 8px 20px;
   border: 1px solid var(--border-color);
-  border-radius: 6px;
+  border-radius: var(--radius-input, 6px);
   color: var(--text-primary);
   text-decoration: none;
   font-size: 14px;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 .about-github:hover {
   background: var(--hover-bg);
@@ -658,7 +661,7 @@ function execute(item) {
   font-weight: 800;
   margin: 0 0 4px;
   letter-spacing: -1px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--brand-gradient);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -682,10 +685,10 @@ function execute(item) {
   border: 1px solid var(--border-color);
   background: var(--bg-secondary);
   color: var(--text-primary);
-  border-radius: 8px;
+  border-radius: var(--radius-overlay, 8px);
   cursor: pointer;
   font-size: 14px;
-  transition: all 0.15s;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 .empty-btn:hover {
   background: var(--hover-bg);
@@ -693,7 +696,7 @@ function execute(item) {
 }
 .empty-btn.primary {
   background: var(--accent-color);
-  color: #fff;
+  color: var(--on-accent);
   border-color: var(--accent-color);
 }
 .empty-btn.primary:hover {

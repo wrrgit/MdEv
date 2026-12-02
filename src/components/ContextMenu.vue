@@ -87,8 +87,8 @@ onBeforeUnmount(() => {
   min-width: 180px;
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
-  border-radius: 6px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  border-radius: var(--radius-menu, 6px);
+  box-shadow: var(--shadow-menu);
   padding: 4px 0;
   font-size: 13px;
   user-select: none;
@@ -106,10 +106,11 @@ onBeforeUnmount(() => {
 
 .ctx-item:hover {
   background: var(--hover-bg);
+  color: var(--text-primary);
 }
 
 .ctx-item.danger {
-  color: #d73a49;
+  color: var(--danger-color, #cf222e);
 }
 
 .ctx-icon {

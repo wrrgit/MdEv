@@ -34,6 +34,21 @@
 
 > 环境备注：本机 `electron-builder --win dir` 在解包 winCodeSign 的 darwin 符号链接时因非管理员权限报错退出（code 1），但 `win-unpacked` 与 `app.asar` 已完整产出、可正常启动；未以该产物作为发布件，仅用于本轮运行时验证。
 
+### 壳层与浮层收口（菜单 / 下拉 / 对话框 / 全局焦点）
+
+**问题**：状态栏与工具栏统一后，其余壳层仍是各自为政——菜单栏 30px 而选项卡/工具栏 32px；菜单项 hover 是整行 accent 蓝底白字（深色下白字落在浅蓝 accent 上约 2.2:1）；命令面板/快速打开/右键菜单/设置/导出/历史/大文件确认各自写死 8~12px 圆角与四套阴影；品牌色存在第三个渐变（欢迎页标题红→粉，与标题栏珊瑚→橙不一致）；18 处主按钮写死 `color: #fff`，深色主题下压在白字不可读的浅蓝上；`transition: all` 仍在对话框与关于面板里；菜单栏不支持 Esc 关闭。
+
+**改造**：
+- 补齐壳层 token：`--shell-row-h: 32px`（菜单栏 / 选项卡 / 工具栏三行同高）、`--radius-menu/-overlay/-dialog/-input`（6 / 8 / 12 / 6px）、`--shadow-menu/-overlay/-dialog` 三档、`--btn-height: 32px`（对话框按钮比工具栏控件高一档）、`--on-accent`（浅色 #fff / 深色 #0d1117）、`--mark-bg/-fg`（深色琥珀高亮）
+- 菜单与下拉的 hover 由 accent 蓝底白字改为 `--hover-bg` + 常规文字色，与工具栏、侧栏同一套悬停语言；命令面板 / 快速打开的选中项改为 `accent-soft` 底 + 左侧 2px 主题条 + 标题加粗变色
+- 列表选中态统一到同一语义：设置导航项、文件历史列表、侧栏搜索结果（原 accent 实底 + 白字）全部改为 accent-soft + inset 主题条
+- 对话框统一 12px 圆角 + `--shadow-dialog`：设置 / 导出 / 文件历史 / 大文件确认 / 关于 / Tauri 原生对话框；浮层统一 8px + `--shadow-overlay`；按钮统一 32px 高、6px 圆角、`--on-accent` 前景 + 主题色焦点环；表单输入接 `--radius-input` 并在聚焦时描主题色边
+- 品牌渐变收敛为一个 `--brand-gradient`：欢迎页标题原先的第三个渐变（红→粉）改用与标题栏、菜单栏同一支
+- 大文件确认的警示图标由 `#e67e22` 改 `--warning-color`；预览横幅文字改 `--on-accent`，按钮边框改 `currentColor`（深色下不再出现白描边压在浅蓝上）
+- 关于面板与空状态按钮去掉 `transition: all`，改为具体属性过渡；菜单栏补 Esc 关闭（与工具栏下拉、命令面板一致）
+
+**验证**：清理产物后 `npm run build:electron` + `electron-builder --win dir`，启动 `win-unpacked\MdEv.exe` 跑 CDP：菜单栏 / 选项卡 / 工具栏高度均为 31.99px；菜单项 hover 底色 `rgb(243,244,246)`（浅）/ hover 文字随主题；命令面板选中项 `rgba(3,102,214,0.1)` + `inset 2px 0` 主题条、面板圆角 8px（深色为 `rgba(88,166,255,0.14)`）；设置对话框圆角 12px、阴影 `0 8px 32px rgba(0,0,0,.3)`、底部按钮 32px / 6px；浅色主按钮 `#fff on #0366d6`、深色为深色字落在浅蓝上；Esc 可关闭菜单；控制台 0 报错；浅 / 深两套菜单、命令面板、设置对话框共 5 张截图核对。
+
 ---
 
 ## v0.7.0 · 2026-10-25（第二轮）

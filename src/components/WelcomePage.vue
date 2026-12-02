@@ -160,7 +160,7 @@ function togglePin(type, path) {
 .welcome-title {
   font-size: 42px;
   font-weight: 800;
-  background: linear-gradient(135deg, #f02c2e 0%, #ff6672 50%, #ff7673 100%);
+  background: var(--brand-gradient);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -186,13 +186,13 @@ function togglePin(type, path) {
   border: 1px solid var(--border-color);
   background: var(--bg-secondary);
   color: var(--text-primary);
-  border-radius: 8px;
+  border-radius: var(--radius-overlay, 8px);
   cursor: pointer;
   font-size: 14px;
-  transition: all 0.15s;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 .welcome-btn:hover { background: var(--hover-bg); border-color: var(--accent-color); }
-.welcome-btn.primary { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
+.welcome-btn.primary { background: var(--accent-color); color: var(--on-accent); border-color: var(--accent-color); }
 .welcome-btn.primary:hover { filter: brightness(1.1); }
 .btn-icon { font-size: 18px; }
 .section-title {

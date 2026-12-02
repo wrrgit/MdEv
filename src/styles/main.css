@@ -38,6 +38,26 @@
   /* ── 通用控件度量（工具栏等壳层控件共用，保证同一套尺寸语言）── */
   --control-height: 24px;
   --control-radius: 4px;
+  /* 对话框里的主/次按钮：比工具栏控件高一档 */
+  --btn-height: 32px;
+
+  /* ── 壳层行高：菜单栏 / 选项卡 / 工具栏三行同高 ── */
+  --shell-row-h: 32px;
+
+  /* ── 浮层层级：菜单 6 / 拾取器 8 / 模态 12 ── */
+  --radius-menu: 6px;
+  --radius-overlay: 8px;
+  --radius-dialog: 12px;
+  --radius-input: 6px;
+  --shadow-menu: 0 4px 16px rgba(0, 0, 0, 0.15);
+  --shadow-overlay: 0 8px 32px rgba(0, 0, 0, 0.28);
+  --shadow-dialog: 0 8px 32px rgba(0, 0, 0, 0.30);
+
+  /* ── 品牌与语义填充 ── */
+  --on-accent: #ffffff;
+  --brand-gradient: linear-gradient(135deg, #f56b6b 0%, #ff9a44 100%);
+  --mark-bg: #fff8c5;
+  --mark-fg: #24292e;
 
   --icon-folder-fill: #dcb67a;
   --icon-folder-stroke: #c0925a;
@@ -85,6 +105,13 @@
   --warning-soft: rgba(210, 153, 34, 0.16);
   --danger-soft: rgba(248, 81, 73, 0.15);
   --accent-soft: rgba(88, 166, 255, 0.14);
+
+  /* 浅蓝 accent 上放白字对比度仅 2.2:1，深色主题改用深文字 */
+  --on-accent: #0d1117;
+
+  /* 搜索命中高亮（浅黄在深色下刺眼，改半透明琥珀）*/
+  --mark-bg: rgba(210, 153, 34, 0.26);
+  --mark-fg: #f0f6fc;
 
   --icon-folder-fill: #8b7b58;
   --icon-folder-stroke: #6e6040;
@@ -188,6 +215,18 @@ button {
 input, select, textarea {
   font-family: inherit;
   outline: none;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent-color);
+}
+
+/* 键盘焦点：所有可交互控件统一主题色描边。
+   使用 :where() 零特异性，组件内可用自己的 :focus-visible 覆盖。 */
+:where(button, [role="menuitem"], [role="option"], [role="tab"], a[href]):focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: -2px;
 }
 
 /* ── GitHub Markdown Overrides ── */

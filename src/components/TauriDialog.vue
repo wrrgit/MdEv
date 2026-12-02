@@ -92,10 +92,10 @@ onMounted(async () => {
   max-width: 90vw;
   padding: 20px;
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: var(--radius-overlay, 8px);
   background: var(--bg-primary);
   color: var(--text-primary);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-overlay);
   font-size: 13px;
 }
 .td-title {
@@ -119,7 +119,7 @@ onMounted(async () => {
   margin-bottom: 14px;
   padding: 6px 10px;
   border: 1px solid var(--border-color);
-  border-radius: 5px;
+  border-radius: var(--radius-input, 6px);
   background: var(--bg-secondary);
   color: var(--text-primary);
   font-size: 13px;
@@ -135,8 +135,9 @@ onMounted(async () => {
   margin-top: 4px;
 }
 .td-btn {
-  padding: 6px 16px;
-  border-radius: 5px;
+  height: var(--btn-height, 32px);
+  padding: 0 16px;
+  border-radius: var(--radius-input, 6px);
   cursor: pointer;
   font-size: 13px;
 }
@@ -151,7 +152,7 @@ onMounted(async () => {
 .td-btn-primary {
   border: 1px solid var(--accent-color);
   background: var(--accent-color);
-  color: #fff;
+  color: var(--on-accent);
 }
 .td-btn-primary:hover {
   opacity: 0.9;

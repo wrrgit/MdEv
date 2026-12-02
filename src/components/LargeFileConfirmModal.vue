@@ -46,13 +46,13 @@ defineEmits(['confirm', 'cancel'])
   max-width: calc(100vw - 32px);
   background: var(--bg-primary, #fff);
   border: 1px solid var(--border-color, #ddd);
-  border-radius: 10px;
+  border-radius: var(--radius-dialog, 12px);
   padding: 24px 24px 20px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+  box-shadow: var(--shadow-dialog);
 }
 .lf-modal-icon {
   font-size: 28px;
-  color: #e67e22;
+  color: var(--warning-color, #9a6700);
   text-align: center;
   line-height: 1;
 }
@@ -88,19 +88,24 @@ defineEmits(['confirm', 'cancel'])
   gap: 10px;
 }
 .lf-btn {
-  padding: 7px 16px;
+  height: var(--btn-height, 32px);
+  padding: 0 16px;
   border: 1px solid var(--border-color, #ccc);
-  border-radius: 6px;
+  border-radius: var(--radius-input, 6px);
   background: var(--bg-secondary, #f3f3f3);
   color: var(--text-primary, #333);
   font-size: 13px;
   cursor: pointer;
 }
+.lf-btn:focus-visible {
+  outline: 2px solid var(--accent-color, #0366d6);
+  outline-offset: 1px;
+}
 .lf-btn:hover { background: var(--hover-bg, #e8e8e8); }
 .lf-btn-primary {
   background: var(--accent-color, #0366d6);
   border-color: var(--accent-color, #0366d6);
-  color: #fff;
+  color: var(--on-accent, #fff);
 }
 .lf-btn-primary:hover { filter: brightness(1.06); }
 </style>

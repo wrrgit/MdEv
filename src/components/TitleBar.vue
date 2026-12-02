@@ -89,7 +89,7 @@ const closeWindow = () => window.api?.closeWindow()
   font-weight: 700;
   letter-spacing: 0.5px;
   color: var(--text-primary);
-  background: linear-gradient(135deg, #f56b6b 0%, #ff9a44 100%);
+  background: var(--brand-gradient);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

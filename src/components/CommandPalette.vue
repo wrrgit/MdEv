@@ -188,8 +188,8 @@ watch(() => props.visible, (v) => {
   max-width: calc(100vw - 48px);
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28);
+  border-radius: var(--radius-overlay, 8px);
+  box-shadow: var(--shadow-overlay);
   overflow: hidden;
 }
 
@@ -206,6 +206,7 @@ watch(() => props.visible, (v) => {
   background: transparent;
   color: var(--text-primary);
   font-size: 14px;
+  caret-color: var(--accent-color);
 }
 
 .cp-input::placeholder {
@@ -244,7 +245,12 @@ watch(() => props.visible, (v) => {
 }
 
 .cp-item.active {
-  background: var(--hover-bg);
+  background: var(--accent-soft);
+  box-shadow: inset 2px 0 0 var(--accent-color);
+}
+.cp-item.active .cp-title {
+  color: var(--accent-color);
+  font-weight: 600;
 }
 
 .cp-title {
@@ -260,9 +266,9 @@ watch(() => props.visible, (v) => {
   font-size: 11px;
   color: var(--text-muted);
   border: 1px solid var(--border-color);
-  border-radius: 4px;
+  border-radius: var(--control-radius, 4px);
   padding: 1px 6px;
-  font-family: 'Consolas', monospace;
+  font-family: var(--editor-font-family, Consolas, monospace);
 }
 
 .cp-item :deep(.hl) {

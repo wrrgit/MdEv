@@ -217,8 +217,8 @@ watch(() => store.showQuickOpen, (v) => {
   max-width: calc(100vw - 48px);
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28);
+  border-radius: var(--radius-overlay, 8px);
+  box-shadow: var(--shadow-overlay);
   overflow: hidden;
 }
 
@@ -235,6 +235,7 @@ watch(() => store.showQuickOpen, (v) => {
   background: transparent;
   color: var(--text-primary);
   font-size: 14px;
+  caret-color: var(--accent-color);
 }
 
 .qo-input::placeholder {
@@ -264,7 +265,12 @@ watch(() => store.showQuickOpen, (v) => {
 }
 
 .qo-item.active {
-  background: var(--hover-bg);
+  background: var(--accent-soft);
+  box-shadow: inset 2px 0 0 var(--accent-color);
+}
+.qo-item.active .qo-name {
+  color: var(--accent-color);
+  font-weight: 600;
 }
 
 .qo-icon {
@@ -299,11 +305,11 @@ watch(() => store.showQuickOpen, (v) => {
 
 .qo-badge {
   flex-shrink: 0;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--accent-color);
   border: 1px solid var(--accent-color);
-  border-radius: 3px;
-  padding: 1px 4px;
+  border-radius: var(--control-radius, 4px);
+  padding: 1px 5px;
   opacity: 0.8;
 }
 

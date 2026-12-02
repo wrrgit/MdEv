@@ -153,10 +153,10 @@ watch(() => store.showHistory, (v) => {
   max-height: calc(100vh - 48px);
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border-radius: var(--radius-dialog, 12px);
   display: flex;
   flex-direction: column;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-dialog);
 }
 .fh-header {
   display: flex;
@@ -210,9 +210,10 @@ watch(() => store.showHistory, (v) => {
 }
 .fh-item:hover { background: var(--hover-bg); }
 .fh-item.active {
-  background: var(--hover-bg);
+  background: var(--accent-soft);
   color: var(--accent-color);
   font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--accent-color);
 }
 .fh-size { font-size: 11px; color: var(--text-muted); }
 .fh-preview {
@@ -254,13 +255,18 @@ watch(() => store.showHistory, (v) => {
 }
 .fh-empty small { font-size: 11px; }
 .btn {
-  padding: 7px 16px;
-  border-radius: 6px;
+  height: var(--btn-height, 32px);
+  padding: 0 16px;
+  border-radius: var(--radius-input, 6px);
   border: 1px solid var(--border-color);
   cursor: pointer;
   font-size: 13px;
 }
-.btn-primary { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
+.btn:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 1px;
+}
+.btn-primary { background: var(--accent-color); color: var(--on-accent); border-color: var(--accent-color); }
 .btn-primary:disabled { opacity: 0.6; cursor: default; }
 .btn-secondary { background: var(--bg-secondary); color: var(--text-primary); }
 .btn-primary:hover:not(:disabled) { filter: brightness(1.1); }

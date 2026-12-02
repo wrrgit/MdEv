@@ -1223,11 +1223,10 @@ function highlightMatch(lineContent, matches) {
   cursor: pointer;
 }
 .search-result-item:hover { background: var(--hover-bg); }
-.search-result-item.active { background: var(--accent-color); }
+.search-result-item.active { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent-color); }
 .search-result-item.active .line-num,
-.search-result-item.active .line-content { color: #fff; }
-.search-result-item mark { background: #ffd43b; color: inherit; border-radius: 2px; padding: 0 1px; }
-.search-result-item.active mark { background: #fff3b0; color: var(--text-primary); }
+.search-result-item.active .line-content { color: var(--accent-color); }
+.search-result-item mark { background: var(--mark-bg, #fff8c5); color: var(--mark-fg, inherit); border-radius: 2px; padding: 0 1px; }
 
 .recent-content {
   flex: 1;

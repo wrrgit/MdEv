@@ -545,7 +545,7 @@ async function executeItem(item) {
   display: flex;
   align-items: center;
   gap: 2px;
-  height: 34px;
+  height: var(--shell-row-h, 32px);
   padding: 0 6px;
   background: var(--bg-secondary);
   border-bottom: 1px solid var(--border-color);
@@ -667,8 +667,8 @@ async function executeItem(item) {
   overflow-y: auto;
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
-  border-radius: 6px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  border-radius: var(--radius-menu, 6px);
+  box-shadow: var(--shadow-menu);
   z-index: 200;
   padding: 4px 0;
 }
@@ -691,13 +691,13 @@ async function executeItem(item) {
 }
 .dropdown-item:hover,
 .dropdown-item:focus-visible {
-  background: var(--accent-color);
-  color: #fff;
+  background: var(--hover-bg);
+  color: var(--text-primary);
   outline: none;
 }
 .dropdown-item:hover .item-shortcut,
 .dropdown-item:focus-visible .item-shortcut {
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--text-secondary);
 }
 .item-icon {
   display: inline-flex;

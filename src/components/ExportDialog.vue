@@ -202,10 +202,10 @@ function close() {
   height: 520px;
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border-radius: var(--radius-dialog, 12px);
   display: flex;
   flex-direction: column;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  box-shadow: var(--shadow-dialog);
 }
 .export-header {
   display: flex;
@@ -245,11 +245,11 @@ function close() {
   padding: 12px 8px;
   border: 2px solid var(--border-color);
   background: var(--bg-secondary);
-  border-radius: 8px;
+  border-radius: var(--radius-overlay, 8px);
   cursor: pointer;
   font-size: 12px;
   color: var(--text-secondary);
-  transition: all 0.15s;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 .type-btn:hover { border-color: var(--accent-color); color: var(--text-primary); }
 .type-btn.active { border-color: var(--accent-color); color: var(--accent-color); }
@@ -335,13 +335,18 @@ function close() {
   flex-shrink: 0;
 }
 .btn {
-  padding: 8px 20px;
-  border-radius: 6px;
+  height: var(--btn-height, 32px);
+  padding: 0 16px;
+  border-radius: var(--radius-input, 6px);
   border: 1px solid var(--border-color);
   cursor: pointer;
   font-size: 13px;
 }
-.btn-primary { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
+.btn:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 1px;
+}
+.btn-primary { background: var(--accent-color); color: var(--on-accent); border-color: var(--accent-color); }
 .btn-secondary { background: var(--bg-secondary); color: var(--text-primary); }
 .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 </style>

@@ -274,10 +274,10 @@ function saveAndClose() {
   height: 480px;
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border-radius: var(--radius-dialog, 12px);
   display: flex;
   flex-direction: column;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  box-shadow: var(--shadow-dialog);
 }
 .settings-header {
   display: flex;
@@ -322,7 +322,12 @@ function saveAndClose() {
   font-size: 13px;
 }
 .nav-item:hover { color: var(--text-primary); background: var(--hover-bg); }
-.nav-item.active { color: var(--accent-color); font-weight: 600; }
+.nav-item.active {
+  color: var(--accent-color);
+  font-weight: 600;
+  background: var(--accent-soft);
+  box-shadow: inset 2px 0 0 var(--accent-color);
+}
 .settings-content {
   flex: 1;
   padding: 24px;
@@ -348,10 +353,15 @@ function saveAndClose() {
   width: 100%;
   padding: 6px 10px;
   border: 1px solid var(--border-color);
-  border-radius: 6px;
+  border-radius: var(--radius-input, 6px);
   background: var(--bg-primary);
   color: var(--text-primary);
   font-size: 13px;
+  outline: none;
+}
+.form-group select:focus,
+.form-group input[type="text"]:focus {
+  border-color: var(--accent-color);
 }
 .form-group input[type="range"] {
   width: 100%;
@@ -375,13 +385,18 @@ function saveAndClose() {
   flex-shrink: 0;
 }
 .btn {
-  padding: 8px 20px;
-  border-radius: 6px;
+  height: var(--btn-height, 32px);
+  padding: 0 16px;
+  border-radius: var(--radius-input, 6px);
   border: 1px solid var(--border-color);
   cursor: pointer;
   font-size: 13px;
 }
-.btn-primary { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
+.btn:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 1px;
+}
+.btn-primary { background: var(--accent-color); color: var(--on-accent); border-color: var(--accent-color); }
 .btn-secondary { background: var(--bg-secondary); color: var(--text-primary); }
 .btn-primary:hover { filter: brightness(1.1); }
 .btn-secondary:hover { background: var(--hover-bg); }
