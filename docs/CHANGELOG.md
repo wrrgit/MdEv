@@ -19,6 +19,21 @@
 
 **验证**：`npm run build:electron` 通过；启动打包产物 + CDP 冒烟：状态栏高 28.99px、状态项 12 个、分段切换生效、字数弹层 6 行、无双栏白屏；浅色 / 深色 / 外部变更通知 / 字数弹层截图逐一核对。
 
+### 快捷功能栏统一（Toolbar）
+
+**问题**：同一条栏里并存三套控件语言——分组按钮 30px 通高无圆角、快捷按钮 26px 圆角、A-/A+ 24px 带边框白底；图标混用彩色 emoji（📝💡⚠🔴🔗🖼🌐📊🗑👁…）、文本字形与 SVG 三种笔触；分隔线、字阶、hover/focus 态各不相同；`transition: all` 全属性过渡。
+
+**改造**：
+- 新增 `--control-height: 24px` / `--control-radius: 4px` 通用控件度量；工具栏固定 34px 高，所有控件（分组 / 快捷 / 字号步进 / 滚动联动）统一 24px 高、4px 圆角、12px 字阶
+- 图标统一为单色线性 SVG（24 视框、stroke 1.7、`currentColor`），分组 7 个 + 快捷栏 10 个全部换源；下拉菜单内彩色 emoji 一并替换（info / bulb / warning / octagon / image / globe / flow / branch / gantt / uml / trash / eye / task），只保留承载语义的单色排印标记（B、I、S、U、H1–H6、∑、∫、½ 等）
+- 交互态收敛为三种：hover 底色、open 激活底色、`is-active` 主题色浅底（滚动联动沿用状态栏的 accent-soft 语义）
+- 字号步进去掉边框白底，改为与其它按钮同源的幽灵按钮 + 等宽数字；分隔线与状态栏同强度（`currentColor` 22%、14px 高）
+- 无障碍：`role=toolbar` / `role=menu` / `menuitem`、`aria-expanded`、`aria-pressed`、图标按钮 `aria-label`、焦点环、Esc 关闭分组菜单、`prefers-reduced-motion` 降级
+
+**验证**：清理 `dist` / `dist-electron` / `D:\mdev-release` 后重新构建并打包，启动 `win-unpacked\MdEv.exe` 跑 CDP 冒烟：栏高 34px、20 个按钮高度全为 24px、栏内 SVG 18 / 字形 0 / 无 emoji、hover 底色 `rgb(243,244,246)`、下拉 8 项 × 30px、Esc 可关闭、无控制台报错；浅色 / 深色 / 悬停 / 下拉四态截图核对。
+
+> 环境备注：本机 `electron-builder --win dir` 在解包 winCodeSign 的 darwin 符号链接时因非管理员权限报错退出（code 1），但 `win-unpacked` 与 `app.asar` 已完整产出、可正常启动；未以该产物作为发布件，仅用于本轮运行时验证。
+
 ---
 
 ## v0.7.0 · 2026-10-25（第二轮）

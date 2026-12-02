@@ -1,64 +1,93 @@
 <template>
-  <div class="toolbar" v-if="store.tabs.length > 0" @mouseleave="closeAll">
+  <div
+    class="toolbar"
+    role="toolbar"
+    aria-label="格式工具栏"
+    v-if="store.tabs.length > 0"
+    @mouseleave="closeAll"
+  >
     <div
       v-for="(group, gIdx) in toolbarConfig"
       :key="gIdx"
       class="toolbar-group-wrap"
     >
       <button
-        class="toolbar-group-btn"
+        class="tb-btn tb-group"
         :class="{ active: openGroup === gIdx }"
+        :aria-expanded="openGroup === gIdx ? 'true' : 'false'"
+        aria-haspopup="menu"
         @click.stop="toggleGroup(gIdx)"
         @mouseenter="onGroupHover(gIdx)"
       >
-        <span class="group-icon" v-html="group.icon"></span>
-        <span class="group-label">{{ group.label }}</span>
-        <span class="group-arrow">▾</span>
+        <svg v-if="group.iconPath" class="tb-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <path v-for="(d, i) in group.iconPath" :key="i" :d="d" />
+        </svg>
+        <span v-else class="tb-glyph" v-html="group.icon"></span>
+        <span class="tb-label">{{ group.label }}</span>
+        <svg class="tb-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4" /></svg>
       </button>
-      <div class="toolbar-dropdown" v-if="openGroup === gIdx">
+      <div class="toolbar-dropdown" v-if="openGroup === gIdx" role="menu">
         <template v-for="(item, iIdx) in group.items" :key="iIdx">
-          <div class="dropdown-separator" v-if="item.separator"></div>
+          <div class="dropdown-separator" v-if="item.separator" role="separator"></div>
           <button
             v-else
             class="dropdown-item"
+            role="menuitem"
             @click.stop="executeItem(item)"
           >
-            <span class="item-icon" v-html="item.icon"></span>
+            <span class="item-icon">
+              <svg v-if="item.iconPath" class="tb-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <path v-for="(d, i) in item.iconPath" :key="i" :d="d" />
+              </svg>
+              <span v-else class="tb-glyph" v-html="item.icon"></span>
+            </span>
             <span class="item-label">{{ item.label }}</span>
             <span class="item-shortcut" v-if="item.shortcut">{{ item.shortcut }}</span>
           </button>
         </template>
       </div>
     </div>
-    <div class="toolbar-separator"></div>
+
+    <span class="tb-sep"></span>
+
     <!-- 快捷按钮栏 -->
     <div class="quick-bar">
       <button
         v-for="(item, qIdx) in quickBarConfig"
         :key="qIdx"
-        class="quick-btn"
+        class="tb-btn tb-icon"
         :title="item.title"
+        :aria-label="item.label"
         @click.stop="executeQuickItem(item)"
       >
-        <span v-html="item.icon"></span>
+        <svg v-if="item.iconPath" class="tb-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <path v-for="(d, i) in item.iconPath" :key="i" :d="d" />
+        </svg>
+        <span v-else class="tb-glyph" v-html="item.icon"></span>
       </button>
     </div>
-    <div class="toolbar-inline-group">
-      <button class="toolbar-font-btn" @click="decreaseFontSize" title="缩小字体">A-</button>
-      <span class="toolbar-font-size">{{ store.settings.editorFontSize }}</span>
-      <button class="toolbar-font-btn" @click="increaseFontSize" title="增大字体">A+</button>
-      <div class="toolbar-separator"></div>
-      <button
-        class="toolbar-font-btn scroll-sync-btn"
-        :class="{ active: store.settings.scrollSync }"
-        @click="toggleScrollSync"
-        :title="store.settings.scrollSync ? '滚动联动：开（编辑/预览同步滚动）' : '滚动联动：关（编辑/预览独立滚动）'"
-      >
-        <!-- 联动开启：连接（link）图标；关闭：断开（unlink）图标，形状差异一目了然 -->
-        <svg v-if="store.settings.scrollSync" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-        <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.84 12.25l1.72-1.71a5.003 5.003 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M5.17 11.75l-1.71 1.71a5.003 5.003 0 0 0 7.07 7.07l1.71-1.71"/><line x1="8" y1="2.5" x2="22" y2="16.5"/></svg>
-      </button>
+
+    <span class="tb-sep"></span>
+
+    <!-- 字号步进（与左侧按钮同一套幽灵按钮语言）-->
+    <div class="tb-stepper" role="group" aria-label="字号">
+      <button class="tb-btn tb-step" @click="decreaseFontSize" title="缩小字体" aria-label="缩小字体">A-</button>
+      <span class="tb-font-size" :title="`编辑 / 预览字号 ${store.settings.editorFontSize}px`">{{ store.settings.editorFontSize }}</span>
+      <button class="tb-btn tb-step" @click="increaseFontSize" title="增大字体" aria-label="增大字体">A+</button>
     </div>
+
+    <button
+      class="tb-btn tb-icon tb-sync"
+      :class="{ 'is-active': store.settings.scrollSync }"
+      :aria-pressed="store.settings.scrollSync ? 'true' : 'false'"
+      @click="toggleScrollSync"
+      :title="store.settings.scrollSync ? '滚动联动：开（编辑/预览同步滚动）' : '滚动联动：关（编辑/预览独立滚动）'"
+      aria-label="滚动联动"
+    >
+      <!-- 联动开启：连接（link）图标；关闭：断开（unlink）图标，形状差异一目了然 -->
+      <svg v-if="store.settings.scrollSync" class="tb-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      <svg v-else class="tb-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.84 12.25l1.72-1.71a5.003 5.003 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M5.17 11.75l-1.71 1.71a5.003 5.003 0 0 0 7.07 7.07l1.71-1.71"/><line x1="8" y1="2.5" x2="22" y2="16.5"/></svg>
+    </button>
   </div>
 </template>
 
@@ -111,10 +140,19 @@ async function executeQuickItem(item) {
 
 onMounted(() => {
   document.addEventListener('click', closeAll)
+  document.addEventListener('keydown', onKeydown)
 })
 onUnmounted(() => {
   document.removeEventListener('click', closeAll)
+  document.removeEventListener('keydown', onKeydown)
 })
+
+// Esc 关闭分组菜单（与命令面板 / 字数弹层同一键盘语义）
+function onKeydown(e) {
+  if (e.key === 'Escape' && openGroup.value !== null) {
+    openGroup.value = null
+  }
+}
 
 function getView() {
   if (window.editorRef) return window.editorRef
@@ -498,179 +536,250 @@ async function executeItem(item) {
 </script>
 
 <style scoped>
+/* ────────────────────────────────────────────────
+   快捷功能栏：与状态栏同一套控件语言
+   控件高 24px / 圆角 4px / 12px 字阶 / 单色线性图标
+   交互只有三种：hover 底色、open 激活底色、is-active 主题色浅底
+   ──────────────────────────────────────────────── */
 .toolbar {
   display: flex;
   align-items: center;
-  gap: 0;
-  padding: 0 4px;
+  gap: 2px;
+  height: 34px;
+  padding: 0 6px;
   background: var(--bg-secondary);
   border-bottom: 1px solid var(--border-color);
-  flex-shrink: 0;
-}
-.toolbar-group-wrap {
-  position: relative;
-}
-.toolbar-group-btn {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  height: 30px;
-  padding: 0 10px;
-  border: none;
-  background: transparent;
+  font-family: var(--ui-font-family, inherit);
+  font-size: var(--ui-font-size, 13px);
   color: var(--text-secondary);
-  cursor: pointer;
-  font-size: 12px;
-  transition: all 0.12s;
-  white-space: nowrap;
+  flex-shrink: 0;
+  user-select: none;
 }
-.toolbar-group-btn:hover,
-.toolbar-group-btn.active {
+
+.tb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--control-height, 24px);
+  padding: 0 8px;
+  border: none;
+  border-radius: var(--control-radius, 4px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.tb-btn:hover {
   background: var(--hover-bg);
   color: var(--text-primary);
 }
-.group-icon { font-size: 13px; line-height: 1; }
-.group-label { font-size: 12px; }
-.group-arrow {
-  font-size: 10px;
+.tb-btn:active {
+  background: var(--active-bg);
+}
+.tb-btn:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: -2px;
+}
+.tb-btn.active {
+  background: var(--active-bg);
+  color: var(--text-primary);
+}
+
+/* ── 图标：单色线性 SVG + 排印标记共用一个 15px 格位 ── */
+.tb-svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tb-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 15px;
+  height: 15px;
+  font-family: var(--ui-font-family, inherit);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.tb-glyph :deep(b),
+.tb-glyph :deep(strong) {
+  font-weight: 800;
+}
+.tb-glyph :deep(i) {
+  font-style: italic;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 600;
+}
+.tb-glyph :deep(code) {
+  font-family: var(--editor-font-family, monospace);
+  font-size: 11px;
+  background: transparent;
+  padding: 0;
+}
+
+/* ── 分组按钮 ── */
+.toolbar-group-wrap {
+  position: relative;
+}
+.tb-group {
+  padding-right: 6px;
+}
+.tb-label {
+  font-size: 12px;
+}
+.tb-caret {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   opacity: 0.5;
-  margin-left: 2px;
-  transition: transform 0.15s;
+  transition: transform 0.15s ease;
 }
-.toolbar-group-btn.active .group-arrow {
+.tb-btn.active .tb-caret {
   transform: rotate(180deg);
+  opacity: 0.8;
 }
+
+/* ── 下拉菜单（与菜单栏同一观感）── */
 .toolbar-dropdown {
   position: absolute;
   top: 100%;
   left: 0;
-  min-width: 200px;
-  max-height: calc(100vh - 120px);
+  min-width: 210px;
+  max-height: calc(100vh - 140px);
   overflow-y: auto;
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
   border-radius: 6px;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
   z-index: 200;
   padding: 4px 0;
 }
 .dropdown-item {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
-  height: 32px;
+  height: 30px;
   padding: 0 14px;
   border: none;
   background: transparent;
   color: var(--text-primary);
   cursor: pointer;
+  font: inherit;
   font-size: 13px;
   text-align: left;
-  transition: background 0.1s;
+  white-space: nowrap;
+  transition: background-color 0.1s ease, color 0.1s ease;
 }
-.dropdown-item:hover {
+.dropdown-item:hover,
+.dropdown-item:focus-visible {
   background: var(--accent-color);
   color: #fff;
+  outline: none;
 }
-.dropdown-item:hover .item-shortcut {
-  color: rgba(255,255,255,0.7);
+.dropdown-item:hover .item-shortcut,
+.dropdown-item:focus-visible .item-shortcut {
+  color: rgba(255, 255, 255, 0.72);
 }
 .item-icon {
-  width: 20px;
-  text-align: center;
-  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
   flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
 }
-.item-label { flex: 1; }
+.item-label {
+  flex: 1;
+}
 .item-shortcut {
-  font-size: 11px;
-  color: var(--text-muted);
   margin-left: auto;
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 .dropdown-separator {
   height: 1px;
-  background: var(--border-color);
   margin: 4px 8px;
-}
-.toolbar-inline-group {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  margin-left: 8px;
-}
-.toolbar-font-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 24px;
-  min-width: 28px;
-  padding: 0 6px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-primary);
-  color: var(--text-secondary);
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 600;
-  border-radius: 3px;
-  transition: all 0.12s;
-}
-.toolbar-font-btn:hover {
-  background: var(--hover-bg);
-  color: var(--text-primary);
-  border-color: var(--accent-color);
-}
-.toolbar-font-btn:active {
-  background: var(--active-bg);
-}
-.toolbar-font-btn.active {
-  color: var(--accent-color);
-}
-/* 滚动联动按钮：开/关用两套语义图标（link 连接 / unlink 断开），
-   形状差异一目了然；开启时图标用主题色点亮（不换底色，避免突兀），与其它图标风格统一 */
-.scroll-sync-btn.active {
-  color: var(--accent-color);
-}
-.toolbar-font-size {
-  font-size: 12px;
-  color: var(--text-primary);
-  min-width: 22px;
-  text-align: center;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.toolbar-separator {
-  width: 1px;
-  height: 16px;
   background: var(--border-color);
-  margin: 0 4px;
 }
+
+/* ── 快捷按钮 / 图标按钮 ── */
 .quick-bar {
   display: flex;
   align-items: center;
-  gap: 0;
-  margin-left: 4px;
+  gap: 1px;
 }
-.quick-btn {
+.tb-icon {
+  min-width: 26px;
+  padding: 0 5px;
+  gap: 0;
+}
+.tb-sync.is-active {
+  background: var(--accent-soft);
+  color: var(--accent-color);
+}
+.tb-sync.is-active:hover {
+  background: var(--accent-soft);
+  color: var(--accent-color);
+}
+
+/* ── 字号步进 ── */
+.tb-stepper {
   display: flex;
   align-items: center;
-  justify-content: center;
-  min-width: 28px;
-  height: 26px;
+  gap: 1px;
+}
+.tb-step {
   padding: 0 6px;
-  border: none;
-  background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-  font-size: 13px;
-  border-radius: 4px;
-  transition: all 0.12s;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
 }
-.quick-btn:hover {
-  background: var(--hover-bg);
+.tb-font-size {
+  min-width: 26px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
 }
-.quick-btn:active {
-  background: var(--active-bg);
+
+/* ── 分隔线：与状态栏同一强度（currentColor 22%）── */
+.tb-sep {
+  width: 1px;
+  height: 14px;
+  margin: 0 6px;
+  background: currentColor;
+  opacity: 0.22;
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-btn,
+  .tb-caret,
+  .dropdown-item {
+    transition: none !important;
+  }
 }
 </style>

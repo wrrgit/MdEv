@@ -35,6 +35,10 @@
   --sb-font-size: 12px;
   --sb-radius: 4px;
 
+  /* ── 通用控件度量（工具栏等壳层控件共用，保证同一套尺寸语言）── */
+  --control-height: 24px;
+  --control-radius: 4px;
+
   --icon-folder-fill: #dcb67a;
   --icon-folder-stroke: #c0925a;
   --icon-folder-open-fill: #e8c988;
